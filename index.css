@@ -511,3 +511,25 @@ html:not(.dark) .winners-table td:first-child {
     height: 300px;
   }
 }
+
+/* ── Custom Minimal Scrollbar ─────────────────────── */
+.scrollbar-minimal::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scrollbar-minimal::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-minimal::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+}
+.scrollbar-minimal::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+.dark .scrollbar-minimal::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+.dark .scrollbar-minimal::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.35);
+}

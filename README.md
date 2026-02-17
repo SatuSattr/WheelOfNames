@@ -23,6 +23,4 @@ A fun, responsive web application to randomly pick a winner from a list of names
 - Tailwind CSS (CDN)
 - Vanilla JavaScript (Canvas API)
 
-## 📄 License
-
-Open Source.
+Created Full With Claude Opus 4.6

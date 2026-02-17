@@ -374,8 +374,41 @@
     if (spinTextOverlay) spinTextOverlay.style.opacity = "0";
 
     let startTime = performance.now();
-    let currentTotalDuration = TOTAL_DURATION;
-    let currentMaxSpeed = MAX_SPEED;
+    // ── Fair Random Logic ──────────────────────────────────────
+    // 1. Pick a random target slice (different from current to avoid appearing stuck, if possible)
+    let targetSlice = Math.floor(Math.random() * names.length);
+    const currentSliceIndex = getCurrentSliceIndex();
+    if (names.length > 1) {
+      while (targetSlice === currentSliceIndex) {
+        targetSlice = Math.floor(Math.random() * names.length);
+      }
+    }
+
+    // 2. Calculate angle to target
+    // Target is where pointer (-PI/2) is in center of slice
+    const sliceAngle = (Math.PI * 2) / names.length;
+    // The slice starts at angle + i*sliceAngle. Center is + (i+0.5)*sliceAngle
+    // We want angle + centerOffset = -PI/2  =>  angle = -PI/2 - centerOffset
+    const targetAngle = -Math.PI / 2 - (targetSlice + 0.5) * sliceAngle;
+
+    const currentAngle = angle % (Math.PI * 2);
+    let distance = targetAngle - currentAngle;
+    while (distance <= 0) distance += Math.PI * 2; // ensure positive forward rotation
+
+    // 3. Add random spins (min 5, max 10) for variety
+    const extraRotations = 5 + Math.floor(Math.random() * 5);
+    distance += extraRotations * Math.PI * 2;
+
+    // 4. Randomize duration (8s to 11s)
+    let currentTotalDuration = 8000 + Math.random() * 3000;
+
+    // 5. Derive Max Speed to cover 'distance' in 'currentTotalDuration'
+    // Profile: RampUp (Quad In, 0.5s) + Decel (Cubic Out, rest)
+    // Dist1 = Vmax * t1 / 3
+    // Dist2 = Vmax * t2 / 4
+    const t1 = RAMP_UP_TIME / 1000;
+    const t2 = currentTotalDuration / 1000 - t1;
+    let currentMaxSpeed = distance / (t1 / 3 + t2 / 4);
     let trollTriggered = false;
     let lastSliceIndex = getCurrentSliceIndex();
 

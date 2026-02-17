@@ -5,8 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Spinning Wheel of Names</title>
     <meta
+      name="keywords"
+      content="spinning wheel, random name picker, wheel of names, decision maker, raffle picker, troll mode, random generator, fair spinner"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Spinning Wheel of Names",
+        "description": "A fun, customizable spinning wheel to randomly pick a winner. Features a unique Troll Mode for pranks and fair random logic.",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": "Random name picker, Troll mode, Dark/Light theme, Responsive design, Fair randomness",
+        "author": {
+          "@type": "Person",
+          "name": "RyanN-16",
+          "url": "https://github.com/RyanN-16/WheelOfNames"
+        }
+      }
+    </script>
+    <meta
       name="description"
-      content="A fun spinning wheel to randomly pick a name from your list!"
+      content="A fun spinning wheel to randomly pick a name from your list! Features fair randomness and a prank Troll Mode. Perfect for raffles and games."
     />
 
     <!-- Open Graph / Facebook / Discord / WhatsApp -->
@@ -56,6 +81,7 @@
         },
       };
     </script>
+    <link rel="icon" href="icon.ico" />
     <link rel="stylesheet" href="index.css" />
   </head>
   <body
@@ -92,6 +118,9 @@
     <div class="bg-blob blob-3"></div>
 
     <div class="z-[1] max-w-[1400px] md:my-0 my-[2.6rem]">
+      <h1 class="sr-only">
+        Spinning Wheel of Names - Random Picker & Troll Mode
+      </h1>
       <main class="app-grid">
         <!-- Left sidebar: Input + Winners stacked -->
         <aside class="area-sidebar flex flex-col gap-5">
@@ -100,7 +129,7 @@
             <h2 class="text-lg font-bold">Names</h2>
             <textarea
               id="namesInput"
-              class="w-full h-[180px] rounded-[10px] px-4 py-3 text-[0.95rem] leading-[1.7] resize-none outline-none font-outfit transition-all duration-200 bg-gray-100 border border-gray-200 text-gray-800 placeholder-gray-400 focus:border-accent focus:ring-[3px] focus:ring-accent-glow dark:bg-black/30 dark:border-white/[0.08] dark:text-gray-100 dark:placeholder-white/20"
+              class="scrollbar-minimal w-full h-[180px] rounded-[10px] px-4 py-3 text-[0.95rem] leading-[1.7] resize-none outline-none font-outfit transition-all duration-200 bg-gray-100 border border-gray-200 text-gray-800 placeholder-gray-400 focus:border-accent focus:ring-[3px] focus:ring-accent-glow dark:bg-black/30 dark:border-white/[0.08] dark:text-gray-100 dark:placeholder-white/20"
               placeholder="Example:&#10;Alice&#10;Bob"
               spellcheck="false"
             ></textarea>
@@ -118,37 +147,40 @@
 
           <!-- Winners History -->
           <section
-            class="panel p-5 flex-1 min-h-0 overflow-y-auto"
+            class="panel p-5 flex flex-col flex-1 min-h-0"
             id="historyPanel"
           >
-            <div class="flex justify-between items-center mb-3">
+            <div class="flex justify-between items-center mb-3 flex-shrink-0">
               <h2 class="text-lg font-bold">Winners</h2>
               <button id="clearHistoryBtn" class="btn-ghost">✕ Clear</button>
             </div>
-            <div
-              class="text-center py-6 px-4 text-gray-400 dark:text-[#8888aa]"
-              id="historyEmpty"
-            >
-              <p class="text-lg font-bold mb-1">No Winners Yet</p>
-              <p class="text-sm opacity-65">Spin the wheel to get one!</p>
+
+            <div class="flex-1 min-h-0 overflow-y-auto scrollbar-minimal pr-2">
+              <div
+                class="text-center py-6 px-4 text-gray-400 dark:text-[#8888aa]"
+                id="historyEmpty"
+              >
+                <p class="text-lg font-bold mb-1">No Winners Yet</p>
+                <p class="text-sm opacity-65">Spin the wheel to get one!</p>
+              </div>
+              <table
+                class="winners-table w-full border-collapse"
+                id="winnersTable"
+                style="display: none"
+              >
+                <thead>
+                  <tr>
+                    <th data-sort="order" class="sortable active-sort">
+                      # <span class="sort-arrow">▲</span>
+                    </th>
+                    <th data-sort="name" class="sortable">
+                      Name <span class="sort-arrow"></span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="winnersBody"></tbody>
+              </table>
             </div>
-            <table
-              class="winners-table w-full border-collapse"
-              id="winnersTable"
-              style="display: none"
-            >
-              <thead>
-                <tr>
-                  <th data-sort="order" class="sortable active-sort">
-                    # <span class="sort-arrow">▲</span>
-                  </th>
-                  <th data-sort="name" class="sortable">
-                    Name <span class="sort-arrow"></span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody id="winnersBody"></tbody>
-            </table>
           </section>
         </aside>
 
@@ -233,14 +265,55 @@
       </div>
     </div>
 
+    <!-- SEO Content Section (Visible for Bots Only) -->
+    <section class="sr-only">
+      <h2 class="text-2xl font-bold mb-4">About Spinning Wheel of Names</h2>
+      <p class="mb-4">
+        This is a versatile <strong>random name picker</strong> designed for
+        fairness and fun. Whether you're choosing a winner for a raffle,
+        deciding who goes first, or just playing a game, this wheel delivers an
+        exciting experience.
+      </p>
+
+      <h3 class="text-xl font-semibold mb-2">Key Features</h3>
+      <ul class="list-disc pl-5 space-y-2 mb-6">
+        <li>
+          <strong>Fair Randomness</strong>: Our advanced algorithm ensures true
+          random selection every spin, with pre-determined targets to prevent
+          predictable patterns.
+        </li>
+        <li>
+          <strong>😈 Troll Mode</strong>: A unique prank feature! Toggle the
+          troll face icon to enable a "fake-out" spin that snaps to a random
+          winner at the last second. Perfect for streaming or pranking friends.
+        </li>
+        <li>
+          <strong>Responsive Design</strong>: Works perfectly on desktop,
+          tablet, and mobile devices with a layout that adapts to your screen.
+        </li>
+        <li>
+          <strong>Customizable List</strong>: Easily add, edit, or clear names.
+          The wheel updates instantly.
+        </li>
+        <li>
+          <strong>Theme Support</strong>: Switch between Light and Dark modes to
+          suit your preference.
+        </li>
+      </ul>
+      <p class="text-sm opacity-70">
+        Built with performance in mind using Vanilla JavaScript and Tailwind
+        CSS. Open Source and free to use.
+      </p>
+    </section>
+
     <!-- Footer -->
     <footer
       class="fixed bottom-4 w-full text-center text-xs text-gray-500 dark:text-gray-600 pointer-events-none"
     >
       <p>
-        This is a boring project that i open-sourced in
+        This is a boring project that i open-sourced ins
         <a
-          href="https://github.com/RyanN-16/WheelOfNames"
+          href="https://github.com/SatuSattr/WheelOfNames"
           target="_blank"
           class="underline hover:text-accent transition-colors pointer-events-auto"
           >GitHub</a
