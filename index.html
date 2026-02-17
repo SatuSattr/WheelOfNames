@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spinning Wheel of Names</title>
+    <meta
+      name="description"
+      content="A fun spinning wheel to randomly pick a name from your list!"
+    />
+
+    <!-- Open Graph / Facebook / Discord / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Spinning Wheel of Names 🎡" />
+    <meta
+      property="og:description"
+      content="A fun spinning wheel to randomly pick a name from your list! Perfect for raffles, decisions, and games."
+    />
+    <meta property="og:image" content="cover.png" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content="Spinning Wheel of Names 🎡" />
+    <meta
+      property="twitter:description"
+      content="A fun spinning wheel to randomly pick a name from your list! Perfect for raffles, decisions, and games."
+    />
+    <meta property="twitter:image" content="cover.png" />
+    <script
+      src="https://kit.fontawesome.com/35d8865ade.js"
+      crossorigin="anonymous"
+    ></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: { outfit: ["Outfit", "sans-serif"] },
+            colors: {
+              accent: { DEFAULT: "#6c5ce7", glow: "rgba(108,92,231,0.35)" },
+              surface: {
+                dark: "#0d0d1a",
+                "dark-panel": "rgba(255,255,255,0.04)",
+                light: "#f5f5fa",
+                "light-panel": "rgba(255,255,255,0.85)",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body
+    class="font-outfit flex items-center justify-center min-h-screen min-w-screen transition-colors duration-300 bg-surface-light text-gray-800 dark:bg-surface-dark dark:text-gray-100"
+  >
+    <!-- Top-right controls -->
+    <div class="fixed top-6 right-6 z-50 flex gap-2">
+      <button
+        id="fullscreenToggle"
+        class="w-11 h-11 rounded-full flex items-center justify-center text-xl border transition-all duration-200 cursor-pointer bg-white/80 border-gray-200 hover:bg-white shadow-sm dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10"
+        title="Toggle fullscreen"
+      >
+        <span id="fullscreenIcon">⛶</span>
+      </button>
+      <button
+        id="trollToggle"
+        class="w-11 h-11 rounded-full flex items-center justify-center text-xl border transition-all duration-200 cursor-pointer bg-white/80 border-gray-200 hover:bg-white shadow-sm dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 text-gray-400 dark:text-gray-600"
+        title="Troll Mode"
+      >
+        <i class="fa-solid fa-face-grin-tongue-wink"></i>
+      </button>
+      <button
+        id="themeToggle"
+        class="w-11 h-11 rounded-full flex items-center justify-center text-xl border transition-all duration-200 cursor-pointer bg-white/80 border-gray-200 hover:bg-white shadow-sm dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10"
+        title="Toggle theme"
+      >
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+
+    <!-- Background glow blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <div class="z-[1] max-w-[1400px] md:my-0 my-[2.6rem]">
+      <main class="app-grid">
+        <!-- Left sidebar: Input + Winners stacked -->
+        <aside class="area-sidebar flex flex-col gap-5">
+          <!-- Name Input -->
+          <section class="panel p-5 flex flex-col gap-3">
+            <h2 class="text-lg font-bold">Names</h2>
+            <textarea
+              id="namesInput"
+              class="w-full h-[180px] rounded-[10px] px-4 py-3 text-[0.95rem] leading-[1.7] resize-none outline-none font-outfit transition-all duration-200 bg-gray-100 border border-gray-200 text-gray-800 placeholder-gray-400 focus:border-accent focus:ring-[3px] focus:ring-accent-glow dark:bg-black/30 dark:border-white/[0.08] dark:text-gray-100 dark:placeholder-white/20"
+              placeholder="Example:&#10;Alice&#10;Bob"
+              spellcheck="false"
+            ></textarea>
+            <div class="flex items-center justify-between">
+              <span
+                id="nameCount"
+                class="text-sm font-semibold text-gray-400 dark:text-[#8888aa]"
+                >0 names</span
+              >
+              <button id="clearBtn" class="btn-ghost" title="Clear all names">
+                ✕ Clear
+              </button>
+            </div>
+          </section>
+
+          <!-- Winners History -->
+          <section
+            class="panel p-5 flex-1 min-h-0 overflow-y-auto"
+            id="historyPanel"
+          >
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-lg font-bold">Winners</h2>
+              <button id="clearHistoryBtn" class="btn-ghost">✕ Clear</button>
+            </div>
+            <div
+              class="text-center py-6 px-4 text-gray-400 dark:text-[#8888aa]"
+              id="historyEmpty"
+            >
+              <p class="text-lg font-bold mb-1">No Winners Yet</p>
+              <p class="text-sm opacity-65">Spin the wheel to get one!</p>
+            </div>
+            <table
+              class="winners-table w-full border-collapse"
+              id="winnersTable"
+              style="display: none"
+            >
+              <thead>
+                <tr>
+                  <th data-sort="order" class="sortable active-sort">
+                    # <span class="sort-arrow">▲</span>
+                  </th>
+                  <th data-sort="name" class="sortable">
+                    Name <span class="sort-arrow"></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="winnersBody"></tbody>
+            </table>
+          </section>
+        </aside>
+
+        <!-- Right: Wheel (bigger) -->
+        <section class="area-wheel flex items-center justify-center ml-[10px]">
+          <div class="wheel-container">
+            <!-- Curved Text Overlay -->
+            <svg
+              id="spinTextOverlay"
+              class="absolute inset-0 w-full h-full pointer-events-none z-10 transition-opacity duration-500"
+              viewBox="0 0 500 500"
+            >
+              <defs>
+                <!-- Arch path (frown) for the text to follow -->
+                <!-- Center 250,250. Radius 150. Start 100,250 End 400,250 -->
+                <path id="textArc" d="M 100, 250 A 150, 150 0 0, 0 400, 250" />
+              </defs>
+              <text
+                fill="white"
+                font-size="28"
+                font-weight="bold"
+                letter-spacing="2"
+                style="filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.5))"
+              >
+                <textPath
+                  href="#textArc"
+                  startOffset="50%"
+                  text-anchor="middle"
+                  class="drop-shadow-md"
+                >
+                  Click Here to Spin
+                </textPath>
+              </text>
+            </svg>
+
+            <div class="pointer" id="pointer">
+              <svg width="40" height="50" viewBox="0 0 40 50">
+                <polygon
+                  points="20,50 0,0 40,0"
+                  fill="url(#pointerGrad)"
+                  stroke="#fff"
+                  stroke-width="2"
+                />
+                <defs>
+                  <linearGradient id="pointerGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff2d55" />
+                    <stop offset="100%" stop-color="#ff6b6b" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <canvas id="wheelCanvas" width="500" height="500"></canvas>
+            <div class="wheel-center-dot"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Winner modal -->
+      <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+          <div class="confetti-burst" id="confettiBurst"></div>
+          <div class="medal-badge" id="medalBadge">
+            <span
+              class="text-[1.4rem] font-black text-black/60 leading-none tracking-tight"
+              id="medalNumber"
+              >#1</span
+            >
+          </div>
+          <h2
+            class="text-2xl font-extrabold mb-3 text-gray-400 dark:text-[#8888aa]"
+          >
+            Winner!
+          </h2>
+          <p class="winner-name" id="winnerName"></p>
+          <div class="flex flex-col gap-3 items-center">
+            <button class="btn-spin" id="closeModal">Awesome!</button>
+            <button class="btn-remove" id="removeWinnerBtn">
+              🗑 Remove & Spin Again
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer
+      class="fixed bottom-4 w-full text-center text-xs text-gray-500 dark:text-gray-600 pointer-events-none"
+    >
+      <p>
+        This is a boring project that i open-sourced in
+        <a
+          href="https://github.com/RyanN-16/WheelOfNames"
+          target="_blank"
+          class="underline hover:text-accent transition-colors pointer-events-auto"
+          >GitHub</a
+        >
+      </p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
